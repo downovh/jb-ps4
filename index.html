@@ -8,48 +8,84 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>webkit 14.05</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>webkit 14.05 · KEX</title>
 <style>
-
+:root{
+  --fg:#e8e8e8; --dim:#7a7a7a; --line:#1e1e1e; --line2:#2e2e2e;
+  --bg:#000; --panel:#0a0a0a; --ok:#fff; --bad:#ff5f5f; --warn:#e6c35c;
+  --neon:#05bdba; --mono:"SFMono-Regular",Menlo,Consolas,"Courier New",monospace;
+}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;background:#000;color:#eee}
-body{font:13px/1.55 "Courier New",monospace;display:flex;flex-direction:column;overflow:hidden}
-#hdr{padding:14px 18px;border-bottom:1px solid #292929;background:#000;display:flex;align-items:center;gap:12px;flex:0 0 auto}
-#hdr b{font-size:14px;font-weight:400;letter-spacing:2px;color:#fff}
-#hdr span{font-size:11px;letter-spacing:1px;color:#888}
-#hdr .st{margin-left:auto;font-size:11px;letter-spacing:1px;color:#aaa}
+html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--fg)}
+body{font:13px/1.55 var(--mono);display:flex;flex-direction:column;overflow:hidden;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+#hdr{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex:0 0 auto;background:linear-gradient(180deg,#050505,#000)}
+#hdr b{font-size:14px;font-weight:600;letter-spacing:3px;color:#fff}
+#hdr span{font-size:11px;letter-spacing:1.5px;color:var(--dim)}
+#hdr .dot{width:8px;height:8px;border-radius:50%;background:#333;box-shadow:0 0 0 0 rgba(0,0,0,0);transition:background .2s,box-shadow .2s;flex:none}
+#hdr-st{margin-left:auto;font-size:11px;letter-spacing:2px;color:var(--dim);text-transform:uppercase}
 #hdr .st.ok{color:#fff}
-#hdr .st.bad{color:#f66}
-#hdr .st.run{color:#ddd}
-#log{flex:1 1 auto;overflow-y:auto;padding:16px 18px;white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.7;color:#ddd}
+#hdr .st.bad{color:var(--bad)}
+#hdr .st.run{color:var(--neon)}
+#hdr .st.warn{color:var(--warn)}
+body.ready .dot{background:var(--neon)}
+body.run .dot{background:var(--neon);animation:pulse 1.2s infinite}
+body.ok .dot{background:#fff;box-shadow:0 0 12px 2px #fff5}
+body.bad .dot{background:var(--bad);box-shadow:0 0 12px 2px #ff5f5f66}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+#log{flex:1 1 auto;overflow-y:auto;padding:16px 18px;white-space:pre-wrap;word-break:break-word;
+  font-size:12px;line-height:1.75;color:#cfcfcf;scrollbar-width:thin;scrollbar-color:#222 transparent;overscroll-behavior:contain}
+#log::-webkit-scrollbar{width:8px}
+#log::-webkit-scrollbar-thumb{background:#1c1c1c;border-radius:8px}
 #log .ok{color:#fff}
-#log .bad{color:#ff7777}
-#log .warn{color:#bbb}
-#log .dim{color:#666}
-#bar{height:1px;background:#222;flex:0 0 1px}
-#bar i{display:block;height:100%;width:0;background:#ddd;transition:width .3s}
-#bar.bad i{background:#f66}
-#bar.ok i{background:#fff}
-#foot{padding:10px 18px;border-top:1px solid #292929;background:#000;flex:0 0 auto;color:#777;font-size:11px;letter-spacing:1px}
-#b{display:block;width:100%;margin:12px 0 0;padding:16px 12px;background:#111;color:#fff;border:1px solid #555;border-radius:0;font:700 15px/1 "Courier New",monospace;letter-spacing:4px;cursor:pointer}
-#b:active{background:#fff;color:#000}
-#b.off,#b:disabled{opacity:.35;cursor:default}
+#log .bad{color:var(--bad)}
+#log .warn{color:var(--warn)}
+#log .dim{color:#5a5a5a}
+#log .row{animation:in .18s ease both}
+@keyframes in{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
+#bar{height:2px;background:#131313;flex:0 0 2px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#05bdba,#7de3e0);
+  transition:width .45s cubic-bezier(.22,.8,.25,1);box-shadow:0 0 10px #05bdba88}
+#bar.bad i{background:linear-gradient(90deg,#ff3b3b,#ff8a8a);box-shadow:0 0 10px #ff3b3b88}
+#bar.ok i{background:linear-gradient(90deg,#fff,#bfbfbf);box-shadow:0 0 12px #fff7}
+#foot{padding:11px 18px;border-top:1px solid var(--line);background:#000;flex:0 0 auto;color:#585858;font-size:11px;letter-spacing:1px;display:flex;gap:8px;flex-wrap:wrap}
+#foot a{color:#8f8f8f;text-decoration:none;border-bottom:1px dotted #333}
+#foot a:hover{color:#fff}
+#foot .sep{color:#2a2a2a}
+#panel{flex:0 0 auto;padding:0 14px 14px;background:#000}
+#b{display:block;width:100%;margin:12px 0 0;padding:17px 12px;background:linear-gradient(180deg,#141414,#0b0b0b);
+  color:#fff;border:1px solid #3a3a3a;border-radius:4px;font:700 15px/1 var(--mono);letter-spacing:5px;cursor:pointer;
+  transition:background .15s,border-color .15s,transform .06s,box-shadow .2s;user-select:none}
+#b:hover:not(:disabled){border-color:var(--neon);box-shadow:0 0 0 1px #05bdba33,0 0 22px #05bdba22}
+#b:active:not(:disabled){transform:translateY(1px);background:#fff;color:#000;border-color:#fff}
+#b.off,#b:disabled{opacity:.4;cursor:default;letter-spacing:3px}
+#b.press{letter-spacing:6px}
 #btn-hen,#payload-select,#btn-log{display:none!important}
 #msg,#out{display:none!important}
-
+@media (max-width:420px){
+  #hdr{padding:11px 12px}
+  #hdr b{letter-spacing:2px}
+  #log{padding:12px;font-size:11.5px}
+  #foot{font-size:10px}
+}
 </style>
 </head>
 <body>
 <div id="hdr">
+  <i class="dot" aria-hidden="true"></i>
   <b>OUTPUT</b>
   <span id="hdr-fw">PS4 14.05</span>
   <div id="hdr-st" class="st">READY</div>
 </div>
 <div id="bar"><i id="fill"></i></div>
-<div id="log"></div>
-<button id="b" type="button">START</button>
-<div id="foot">© mansoor0x · fix by xiBryan</div>
+<div id="log" role="log" aria-live="polite"></div>
+<div id="panel"><button id="b" type="button">START</button></div>
+<div id="foot">
+  <span>© mansoor0x</span><span class="sep">·</span><span>fix by xiBryan</span><span class="sep">·</span>
+  <span>ui <a href="#" onclick="return false">@respawnzz</a></span>
+</div>
 <!-- Hidden compatibility controls: retained for the original script. -->
 <select id="payload-select" disabled><option value="goldhen" selected>GoldHEN</option></select>
 <button id="btn-hen" type="button" disabled>GOLDHEN</button>
@@ -57,9 +93,14 @@ body{font:13px/1.55 "Courier New",monospace;display:flex;flex-direction:column;o
 <div id="msg" style="display:none"></div>
 <script>
 var __PMAP={"X1408S-IFRAME":2,"X1408S-FONT":4,"X1408S-FACE2":6,"X1408S-S1":8,"X1408S-HIT":9,"X1408S-WARM":10,"X1408S-FREED":11,"X1408S-STR":12,"X1408S-ACC":13,"X1408S-VT":14,"X1408S-VTAB":15,"X1408S-SLOTS":16,"X1408S-CANDS":17,"X1408S-FOUND":18,"X1408S-BASE64":19,"X1408S-VER":20,"X1408S-PRE":21,"X1408S-CF":22,"X1408S-PTR":23,"X1408S-PATCH1":24,"X1408S-API":25,"X1408S-TEST":26,"X1408S-GOLDFETCH":30,"X1408S-DCE-OPEN":32,"X1408S-DCE-CREATE":33,"X1408S-DCE-DELETE":34,"X1408S-START":36,"X1408S-WENTER":38,"X1408S-G-T0":40,"X1408S-WORKER-SPAWNED":42,"X1408S-WORKER-PING":44,"X1408S-WORKER-INIT":46,"X1408S-MC-ENUM":48,"X1408S-SCANSOCK":50,"X1408S-SKIP":51,"X1408S-SCAN":52,"X1408S-WORKER-D":54,"X1408S-WORKER-WALK0":55,"X1408S-WORKER-WALK1":56,"X1408S-WORKER-SETUP":57,"X1408S-WORKER-ARW":58,"X1408S-R9":59,"X1408S-G5A":60,"X1408S-SCAN4":61,"X1408S-RIG":64,"X1408S-W1-READY":66,"X1408S-INIT":67,"X1408S-RIG-WALK":68,"X1408S-RIG-ARW":69,"X1408S-W2-READY":72,"X1408S-PSPAWN-DONE":78,"X1408S-MC-FOUND":82,"X1408S-PARKSREADY":86,"X1408S-PARKS":90,"X1408S-SETUP":93,"X1408S-WIN":96,"X1408S-CHAIN":97,"X1408S-DONE":100,"X1408S-RETRY":0,"X1408S-NOWIN":0};
-var __lastP=-1;
-function plog(tag, detail){ try{ var m=document.getElementById("msg"); var p=__PMAP[tag]; if(p===undefined) return; if(p===0){ __lastP=0; var f=document.getElementById("fill"); if(f) f.style.width="0%"; if(m && (tag==="X1408S-RETRY" || tag==="X1408S-NOWIN")){ m.textContent="Retry..."; m.style.display="block"; } return; } if(p<=__lastP) return; __lastP=p; var f=document.getElementById("fill"); if(f) f.style.width=p+"%"; if(p>=100 && m){ m.style.display="none"; } }catch(e){} }
-function hx(u8,off,n){ var s=""; for(var i=0;i<n&&off+i<u8.length;i++){ var b=u8[off+i]; s+=(b<16?"0":"")+b.toString(16); } return s; }
+var __lastP=-1, __ui=null, __hex=null;
+function __cui(){ if(!__ui) __ui={fill:document.getElementById("fill"),msg:document.getElementById("msg")}; return __ui; }
+function plog(tag, detail){
+  var p=__PMAP[tag]; if(p===undefined) return;
+  if(p===0){ __lastP=0; var u=__cui(); if(u.fill) u.fill.style.width="0%"; if(u.msg && (tag==="X1408S-RETRY"||tag==="X1408S-NOWIN")){ u.msg.textContent="Retry..."; u.msg.style.display="block"; } return; }
+  if(p<=__lastP) return; __lastP=p; var u=__cui(); if(u.fill) u.fill.style.width=p+"%"; if(p>=100 && u.msg) u.msg.style.display="none";
+}
+function hx(u8,off,n){ if(!__hex){ __hex=[]; for(var i=0;i<256;i++) __hex[i]=(i<16?"0":"")+i.toString(16); } var s="",e=off+n; if(e>u8.length) e=u8.length; for(var i=off;i<e;i++) s+=__hex[u8[i]]; return s; }
 var ctx=null, armed=false, pool=[], fam="", fired=0, mode=0, craftT=0n, craftCap=1;
 var srcView=null;
 function swarm(){
@@ -111,7 +152,8 @@ function run(){
     function rawRead(addr, n){
       dv.setUint32(4, n+8, true);
       dv.setBigUint64(8, addr, true);
-      var o=""; for(var i=0;i<n;i++){ var c=owner.charCodeAt(i)&0xff; o+=(c<16?"0":"")+c.toString(16); }
+      if(!__hex){ __hex=[]; for(var i=0;i<256;i++) __hex[i]=(i<16?"0":"")+i.toString(16); }
+      var o=""; for(var i=0;i<n;i++){ o+=__hex[owner.charCodeAt(i)&0xff]; }
       return o;
     }
     var raw=rawRead(hit.acc, 64);
@@ -128,7 +170,8 @@ function run(){
     function memRead(addr, n){
       dv.setUint32(4, n+8, true);
       dv.setBigUint64(8, addr, true);
-      var o=""; for(var i=0;i<n;i++){ var c=owner.charCodeAt(i+shft)&0xff; o+=(c<16?"0":"")+c.toString(16); }
+      if(!__hex){ __hex=[]; for(var i=0;i<256;i++) __hex[i]=(i<16?"0":"")+i.toString(16); }
+      var o=""; for(var i=0;i<n;i++){ o+=__hex[owner.charCodeAt(i+shft)&0xff]; }
       return o;
     }
     var vraw=memRead(vt, 96);
@@ -240,7 +283,8 @@ function run(){
     }
     function readMem(addr,n){
       dv.setUint32(4,n+8,true); dv.setBigUint64(8,addr,true);
-      var out=""; for(var ri2=0; ri2<n; ri2++){ var cc=owner.charCodeAt(ri2+shft)&0xff; out+=(cc<16?"0":"")+cc.toString(16); }
+      if(!__hex){ __hex=[]; for(var i=0;i<256;i++) __hex[i]=(i<16?"0":"")+i.toString(16); }
+      var out=""; for(var ri2=0; ri2<n; ri2++){ out+=__hex[owner.charCodeAt(ri2+shft)&0xff]; }
       return out;
     }
     function write64(addr,val,pg){
@@ -1055,7 +1099,7 @@ function run(){
                     return {pAll:allP,rvHold:rvHold,rvHold2:rvHold2,rvDel:rvDel,rvCre:rvCre,a8:a8v,a10:a10v,w2to:false,hto:false,holdMs:Date.now()-tH0,dtC:dtC,evH:evH,w2Ms:w2Ms,w2wms:-1,hwms:-1,rvDel2:rvDel2,rvCre2:rvCre2};
                   };
                   var idc=0x21, win=false;
-                  for(var att=0; att<1 && !win; att++){
+                  for(var att=0; att<2 && !win; att++){
                     var bound=128n;
                     if(att===1){
                       var rb=await runErr(rig2,s2Lo,s2Hi,"sub0_recreate",0xc0308203n,sub0Orig,1800);
@@ -1293,7 +1337,7 @@ function run(){
                             var initMask=ignoreRbp?2:0;
                             var planned=dfs(initMask);
                             var olog=(planned?"ORDER_OK ":"ORDER_FAIL ")+"initMask="+initMask+" ";
-                            for(var oi=0; oi<orderChosen.length; oi++){ var oc=orderChosen[oi]; olog+=oc.reg+":"+oc.hit.kind+(oc.hit.base?"_"+oc.hit.base:"")+"@0x"+oc.hit.rva.toString(16)+"d"+oc.hit.disp+"e"+oc.hit.extra+"c"+oc.hit.clob+" "; }
+                            for(var oi=0; oi<orderChosen.length; oi++){ var oc=orderChosen[oi]; olog+=oc.reg+":"+oc.hit.kind+(oc.hit.base?"_"+oc.hit.base:"")+"@"+oc.hit.rva.toString(16)+"d"+oc.hit.disp+"e"+oc.hit.extra+"c"+oc.hit.clob+" "; }
                             ;
                             var kvOk=false;
                             if(planned){
@@ -1745,7 +1789,7 @@ function run(){
 }
 
 var __started=false;
-function __go(){ if(__started) return; __started=true; try{ var b=document.getElementById("b"); b.className="off"; b.disabled=true; }catch(e){} setTimeout(run,0); }
+function __go(){ if(__started) return; __started=true; var b=document.getElementById("b"); if(b){ b.className="off"; b.disabled=true; b.classList.add("press"); } document.body.className="run"; setTimeout(run,0); }
 document.getElementById("b").onclick=__go;
 // Manual start: waits for the START button click.
 
@@ -1766,6 +1810,11 @@ document.getElementById("b").onclick=__go;
     if (!stEl) return;
     stEl.textContent = text;
     stEl.className = "st" + (cls ? " " + cls : "");
+    var b = document.body;
+    b.classList.remove("ready","run","ok","bad");
+    if (cls === "ok") b.classList.add("ok");
+    else if (cls === "bad") b.classList.add("bad");
+    else if (cls === "run") b.classList.add("run");
   }
   function classFor(text) {
     if (/FAIL|ERROR|THREW|MISMATCH|WRONG|MISSING|TIMEOUT|ABORT|NOMATCH|MISS\b|SKIP|NOWIN/i.test(text)) return "bad";
@@ -1778,9 +1827,10 @@ document.getElementById("b").onclick=__go;
     if (lines.length > LOGMAX) lines.shift();
     if (!logEl) return;
     var row = document.createElement("div");
+    row.className = "row";
     row.textContent = text;
     var cls = forceCls || classFor(text);
-    if (cls) row.className = cls;
+    if (cls) row.className += " " + cls;
     logEl.appendChild(row);
     while (logEl.childNodes.length > LOGMAX) logEl.removeChild(logEl.firstChild);
     logEl.scrollTop = logEl.scrollHeight;
@@ -1807,9 +1857,7 @@ document.getElementById("b").onclick=__go;
       if (barEl) barEl.className = "bad";
       return;
     }
-    if (/^X1408S-(IFRAME|FONT|FACE2|S1|HIT|WARM|FREED|STR|ACC|VT|CANDS|FOUND|PRE|CF|PTR|WIN|CHAIN|BUF|OFF|PATCH1|API|TEST|JSCELL|SLOTS|VER)/.test(tag)) {
-      setSt("KERNEL", "run");
-    } else if (/^X1408S-(WORKER|MC|SCAN|RIG|G-T|WENTER|DCE|GOLDFETCH|PIVOT|MAIN)/.test(tag)) {
+    if (/^X1408S-(IFRAME|FONT|FACE2|S1|HIT|WARM|FREED|STR|ACC|VT|CANDS|FOUND|PRE|CF|PTR|WIN|CHAIN|BUF|OFF|PATCH1|API|TEST|JSCELL|SLOTS|VER|DCE|WORKER|MC|SCAN|RIG|G-T|WENTER|GOLDFETCH|PIVOT)/.test(tag)) {
       setSt("KERNEL", "run");
     } else if (/^X1408S-/.test(tag)) {
       setSt("RUN", "run");
@@ -1817,27 +1865,21 @@ document.getElementById("b").onclick=__go;
   }
 
   window.plog = function (tag, detail) {
-    try {
-      if (origPlog) origPlog(tag, detail);
-    } catch (e) {}
+    try { if (origPlog) origPlog(tag, detail); } catch (e) {}
     var text = String(tag || "") + (detail === undefined || detail === null || detail === "" ? "" : "  " + String(detail));
     addLine(text);
     try { if (navigator.sendBeacon) navigator.sendBeacon("/result", text + "\n"); } catch (e) {}
     try { statusFor(String(tag || ""), detail); } catch (e) {}
-    if (!sentDone && String(tag || "") === "X1408S-DONE") {
-      sentDone = true;
-      sendTail("DONE");
-    }
+    if (!sentDone && String(tag || "") === "X1408S-DONE") { sentDone = true; sendTail("DONE"); }
     if (String(tag || "") === "X1408S-RETRY") sendTail("RETRY");
   };
 
-  // Preserve the retry counter across the page's own reload.
-  try {
-    window.__kexAttempt = (parseInt(sessionStorage.getItem("x1408s_try") || "0", 10) || 0) + 1;
-  } catch (e) { window.__kexAttempt = 1; }
+  try { window.__kexAttempt = (parseInt(sessionStorage.getItem("x1408s_try") || "0", 10) || 0) + 1; }
+  catch (e) { window.__kexAttempt = 1; }
 
   var m = /PlayStation/.test(navigator.userAgent || "");
   setSt("READY", "");
+  document.body.className = "ready";
   addLine("MANSOOR0X  //  PS4 14.05  //  GoldHEN", "dim");
   addLine("KEX  app " + (m ? "PS4 browser" : navigator.userAgent || "browser") + "  //  attempt " + window.__kexAttempt, "dim");
   addLine("MANSOOR0X  press START to run", "dim");
@@ -1852,12 +1894,9 @@ document.getElementById("b").onclick=__go;
     addLine("JS-ERR  " + (e && e.message ? e.message : "error"), "bad");
     sendTail("JS-ERR");
   });
-  window.addEventListener("pagehide", function () {
-    sendTail("PAGEHIDE");
-  });
-  try {
-    if (/[?&]auto=1/.test(location.search || "")) setTimeout(function () { try { if (btn) btn.click(); } catch (e) {} }, 80);
-  } catch (e) {}
+  window.addEventListener("pagehide", function () { sendTail("PAGEHIDE"); });
+  try { if (/[?&]auto=1/.test(location.search || "")) setTimeout(function () { try { if (btn) btn.click(); } catch (e) {} }, 80); }
+  catch (e) {}
 })();
 </script>
 </body>

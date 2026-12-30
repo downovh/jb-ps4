@@ -17,17 +17,23 @@ const INLINE_OFF = 0x10;
 const M_FUNCTION = 0x28;
 const EXECUTABLE = 0x18;
 
+const CTX_MIN = 0x1000;
+const CTX_MAX = 0x400000;
+
 function view(lo, hi) {
     if (!wired) throw new Error("worker arw is not wired yet");
-    master[VECTOR_OFF / 4] = lo >>> 0;
-    master[VECTOR_OFF / 4 + 1] = hi >>> 0;
+    master[VECTOR_OFF / 4] = (lo | 0) >>> 0;
+    master[VECTOR_OFF / 4 + 1] = (hi | 0) >>> 0;
     return victim;
 }
 function at(a, n) {
-    const l = (a[0] >>> 0) + n;
-    return l > 0xffffffff
-        ? [(l - 0x100000000) >>> 0, (a[1] + 1) >>> 0]
-        : [l >>> 0, a[1] >>> 0];
+    n = n >>> 0;
+    const lo = a[0] >>> 0;
+    const sum = lo + n;
+    if (sum > 0xffffffff) {
+        return [(sum - 0x100000000) >>> 0, (a[1] + 1) >>> 0];
+    }
+    return [sum >>> 0, a[1] >>> 0];
 }
 function rd8(lo, hi) {
     const dv = view(lo, hi);
@@ -104,7 +110,9 @@ const api = {
 
     makeCtx(stackSize) {
         if (!wired) throw new Error("worker arw is not wired yet");
-        const size = (stackSize | 0) || 0x2000;
+        let size = (stackSize | 0) || 0x2000;
+        if (size < CTX_MIN) size = CTX_MIN;
+        if (size > CTX_MAX) size = CTX_MAX;
         const sb = new ArrayBuffer(0x20);
         const pb = new ArrayBuffer(0x200);
         const kb = new ArrayBuffer(size);
@@ -144,7 +152,12 @@ const api = {
         const saved = rd8(pa[0], pa[1]);
         wr8(pa[0], pa[1], sLo >>> 0, sHi >>> 0);
         const t0 = performance.now();
-        Math.expm1(pivotObj);
+        try {
+            Math.expm1(pivotObj);
+        } catch (err) {
+            wr8(pa[0], pa[1], saved[0], saved[1]);
+            throw err;
+        }
         lastFireMs = performance.now() - t0;
         wr8(pa[0], pa[1], saved[0], saved[1]);
         return { ok: true, ms: lastFireMs };

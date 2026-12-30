@@ -73,7 +73,7 @@
     if (!HIDE_TTL_MS) return true;
     if (!expires) return false;
     const left = Number(expires) - Date.now();
-    return left > 0 && left <= HIDE_TTL_MS;
+    return Number.isFinite(left) && left > 0 && left <= HIDE_TTL_MS;
   };
   // Stored as `mini`, `hidden` (permanent) or `hidden:<epoch ms>` (lapses then).
   const readState = () => {
@@ -86,7 +86,10 @@
     if (raw === "mini") return raw;
     const m = /^hidden(?::(\d+))?$/.exec(raw);
     if (!m) return "";
-    if (HIDEABLE && hiddenIsLive(m[1])) return "hidden";
+    // Free tier: dismissal is remembered but not honoured. Don't wipe it, otherwise
+    // a user who upgrades to Pro inside the TTL loses their stored hide.
+    if (!HIDEABLE) return "";
+    if (hiddenIsLive(m[1])) return "hidden";
     writeState("");
     return "";
   };
@@ -498,24 +501,38 @@
 
   function clipFor(boxes, w, h, dx, dy) {
     if (!Array.isArray(boxes) || !boxes.length) return CLOSED;
-    return (
-      'path("' +
-      boxes
-        .map((o) => {
-          const x = o.x + dx,
-            y = o.y + dy;
-          const l = Math.max(0, x - BLEED),
-            r = Math.min(w, x + o.w + BLEED);
-          const t = Math.max(0, y - BLEED),
-            b = Math.min(h, y + o.h + BLEED);
-          return `M${l} ${t}H${r}V${b}H${l}Z`;
-        })
-        .join("") +
-      '")'
-    );
+    const parts = [];
+    for (let i = 0; i < boxes.length; i++) {
+      const o = boxes[i];
+      if (!o) continue;
+      const ox = Number(o.x),
+        oy = Number(o.y),
+        ow = Number(o.w),
+        oh = Number(o.h);
+      if (
+        !Number.isFinite(ox) ||
+        !Number.isFinite(oy) ||
+        !Number.isFinite(ow) ||
+        !Number.isFinite(oh) ||
+        ow <= 0 ||
+        oh <= 0
+      )
+        continue;
+      const x = ox + dx,
+        y = oy + dy;
+      const l = Math.max(0, x - BLEED),
+        r = Math.min(w, x + ow + BLEED);
+      const t = Math.max(0, y - BLEED),
+        b = Math.min(h, y + oh + BLEED);
+      if (r <= l || b <= t) continue;
+      parts.push(`M${l} ${t}H${r}V${b}H${l}Z`);
+    }
+    return parts.length ? 'path("' + parts.join("") + '")' : CLOSED;
   }
 
+  let torn = false;
   const onMessage = (e) => {
+    if (torn) return;
     if (e.source !== frame.contentWindow || !e.data) return;
 
     if (e.data.nlHud === "state") {
@@ -538,12 +555,19 @@
     const h = Math.min(wantH, window.innerHeight);
     frame.style.width = w + "px";
     frame.style.height = h + "px";
-    frame.style.clipPath = clipFor(e.data.boxes, w, h, w - wantW, h - wantH);
+    frame.style.clipPath = clipFor(
+      e.data.boxes,
+      w,
+      h,
+      w - wantW,
+      h - wantH
+    );
     if (!frame.dataset.nlReady) frame.dataset.nlReady = "1";
   };
   window.addEventListener("message", onMessage);
 
   const sendViewport = () => {
+    if (torn) return;
     if (frame.contentWindow) {
       frame.contentWindow.postMessage(
         { nlHud: "viewport", w: window.innerWidth, h: window.innerHeight },
@@ -553,7 +577,7 @@
   };
   let queued = false;
   const onViewportChange = () => {
-    if (queued) return;
+    if (torn || queued) return;
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
@@ -565,9 +589,14 @@
   window.addEventListener("orientationchange", onViewportChange);
 
   function teardown() {
+    if (torn) return;
+    torn = true;
     window.removeEventListener("message", onMessage);
     window.removeEventListener("resize", onViewportChange);
     window.removeEventListener("orientationchange", onViewportChange);
+    try {
+      frame.src = "about:blank";
+    } catch (e) {}
     frame.remove();
   }
 
